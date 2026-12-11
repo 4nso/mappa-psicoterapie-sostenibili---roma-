@@ -89,6 +89,9 @@
       const daTogliere = /^(poi_|airport|road_one_way|highway-shield|road_shield|building-3d)/;
       mappa.getStyle().layers.forEach(l => {
         if (daTogliere.test(l.id)) mappa.removeLayer(l.id);
+        // Nomi di città, quartieri e fiumi in italiano
+        else if (/^(label_|water_name|waterway_line_label)/.test(l.id))
+          mappa.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:it"], ["get", "name"]]);
       });
 
       // Pallini
