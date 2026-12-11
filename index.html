@@ -14,7 +14,9 @@
     header h1 { margin: 0; font-size: 1.15rem; font-weight: 650; }
     header p  { margin: 2px 0 0; font-size: .88rem; color: #5b6673; }
 
-    #mappa { flex: 1; }
+    #mappa { flex: 1; background: #f2f0eb; }
+    /* Sfondo più chiaro e meno colorato, così i pallini risaltano */
+    .leaflet-tile-pane { filter: grayscale(0.85) brightness(1.04) contrast(0.92); }
 
     /* Leggenda */
     .leggenda { background: #fff; padding: 12px 14px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.15); font-size: .85rem; max-width: 240px; line-height: 1.4; }
@@ -46,12 +48,23 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="luoghi.js"></script>
   <script>
-    // Mappa centrata su Roma
-    const mappa = L.map("mappa").setView([41.9028, 12.4964], 12);
+    // Mappa centrata su Roma, limitata all'area di Roma (carica meno immagini)
+    const confiniRoma = L.latLngBounds([41.60, 12.20], [42.15, 12.85]);
+    const mappa = L.map("mappa", {
+      preferCanvas: true,      // pallini disegnati in modo leggero
+      minZoom: 10,
+      maxZoom: 17,
+      maxBounds: confiniRoma,
+      maxBoundsViscosity: 0.8
+    }).setView([41.9028, 12.4964], 12);
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+    // Mappa di sfondo gratuita di OpenStreetMap (nessuna chiave richiesta)
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      minZoom: 10,
+      maxZoom: 17,
+      bounds: confiniRoma,
+      updateWhenZooming: false,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(mappa);
 
     // Evita problemi se nei testi ci sono caratteri speciali
